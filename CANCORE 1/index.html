@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cancore Learn &amp; Play Quest</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-alt: rgba(241, 245, 249, 0.9);
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(15, 23, 42, 0.14);
+      --border-strong: rgba(15, 23, 42, 0.24);
+      --ring: rgba(15, 23, 42, 0.18);
+      --scrim: rgba(248, 250, 252, 0.82);
+    }
+    html.dark {
+      --bg: #07080d;
+      --surface: rgba(15, 17, 24, 0.82);
+      --surface-alt: rgba(22, 25, 35, 0.88);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --ring: rgba(255, 255, 255, 0.22);
+      --scrim: rgba(5, 6, 10, 0.72);
+    }
+    body {
+      background-color: var(--bg);
+      background-image: linear-gradient(var(--scrim), var(--scrim)), url('Cancore 2.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+    .neo-card {
+      background-color: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .neo-btn {
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      font-weight: 600;
+      transition: transform 0.15s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+    .neo-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.25);
+    }
+    .neo-btn:active:not(:disabled) {
+      transform: translateY(0px) scale(0.99);
+    }
+    .neo-btn-primary {
+      background-color: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+    .neo-btn-primary:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+    .neo-btn-secondary {
+      background-color: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .neo-btn-secondary:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background-color: var(--surface);
+    }
+    .neo-input {
+      background-color: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+    .neo-input:focus {
+      border-color: var(--text);
+      background-color: var(--surface);
+      box-shadow: 0 0 0 3px var(--ring);
+    }
+    /* 3D Flip Card */
+    .perspective {
+      perspective: 1200px;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+    /* Unique Quiz & UI Animations */
+    @keyframes popCorrect {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes badgeReveal {
+      0% { opacity: 0; transform: scale(0.92) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .anim-correct { animation: popCorrect 0.35s ease; }
+    .anim-wrong { animation: shakeWrong 0.38s ease; }
+    .anim-slide { animation: slideFadeIn 0.28s ease-out; }
+    .anim-badge { animation: badgeReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="w-full border-b border-[var(--border)] bg-[var(--surface)]/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <button type="button" onclick="switchTab('welcome')" class="flex items-center gap-2.5 font-semibold text-sm tracking-tight">
+        <span class="w-8 h-8 rounded-lg overflow-hidden border border-[var(--border-strong)] shrink-0 bg-[#07080d] flex items-center justify-center shadow-sm">
+          <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="navCancoreBg" cx="50%" cy="50%" r="65%">
+                <stop offset="0%" stop-color="#161822" />
+                <stop offset="100%" stop-color="#050508" />
+              </radialGradient>
+              <radialGradient id="navCenterGlow" cx="50%" cy="50%" r="60%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="100%" stop-color="#cfd3dc" />
+              </radialGradient>
+            </defs>
+            <rect width="100" height="100" fill="url(#navCancoreBg)" />
+            <path d="M 33 23 A 17 17 0 0 0 67 23 Z" fill="#f3f4f6" />
+            <path d="M 33 77 A 17 17 0 0 1 67 77 Z" fill="#f3f4f6" />
+            <path d="M 23 33 A 17 17 0 0 1 23 67 Z" fill="#f3f4f6" />
+            <path d="M 77 33 A 17 17 0 0 0 77 67 Z" fill="#f3f4f6" />
+            <rect x="41.5" y="41.5" width="17" height="17" fill="url(#navCenterGlow)" />
+          </svg>
+        </span>
+        <span class="hidden sm:inline">Cancore Quest</span>
+      </button>
+
+      <nav class="flex items-center gap-1 bg-[var(--surface-alt)] p-1 rounded-xl border border-[var(--border)]">
+        <button id="nav-flashcards" type="button" onclick="switchTab('flashcards')" class="px-3 py-1.5 rounded-lg font-mono text-[11px] font-semibold uppercase tracking-wider border border-transparent hover:text-[var(--text)] text-[var(--muted)] transition">
+          Cards (100)
+        </button>
+        <button id="nav-quiz" type="button" onclick="switchTab('quiz')" class="px-3 py-1.5 rounded-lg font-mono text-[11px] font-semibold uppercase tracking-wider border border-transparent hover:text-[var(--text)] text-[var(--muted)] transition">
+          Quiz (20)
+        </button>
+        <button id="nav-reference" type="button" onclick="switchTab('reference')" class="px-3 py-1.5 rounded-lg font-mono text-[11px] font-semibold uppercase tracking-wider border border-transparent hover:text-[var(--text)] text-[var(--muted)] transition">
+          Reference
+        </button>
+        <button id="nav-badge" type="button" onclick="switchTab('badge')" class="px-3 py-1.5 rounded-lg font-mono text-[11px] font-semibold uppercase tracking-wider border border-transparent hover:text-[var(--text)] text-[var(--muted)] transition">
+          Badge
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="toggleTheme()" title="Toggle dark/light mode" class="neo-btn neo-btn-secondary w-9 h-9 flex items-center justify-center font-mono text-xs">
+          <span id="theme-icon">☀</span>
+        </button>
+        <button id="btn-sound" type="button" onclick="toggleSound()" title="Toggle sound effects" class="neo-btn neo-btn-secondary w-9 h-9 flex items-center justify-center font-mono text-xs">
+          <span id="sound-icon">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+    <!-- ==================== TAB 1: WELCOME / REQUIRED ENTRY ==================== -->
+    <section id="tab-welcome" class="block">
+      <div class="neo-card max-w-2xl mx-auto p-6 sm:p-10 text-center">
+        <div class="inline-flex items-center gap-2 px-3 py-1 mb-6 rounded-full border border-[var(--border)] bg-[var(--surface-alt)] font-mono text-[10px] font-semibold uppercase tracking-widest text-[var(--muted)]">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          Cancore &amp; Canton Network Onboarding
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight mb-4">
+          Learn &amp; Play Quest
+        </h1>
+        <p class="text-sm sm:text-base text-[var(--muted)] max-w-xl mx-auto mb-8 leading-relaxed">
+          Master 100 concise flashcards and pass the shuffled 20-question assessment (including <span class="font-mono text-[var(--text)]">docs.cancore.io</span> SDK checks).<br class="hidden sm:inline" />
+          Enjoy built-in sound effects, smooth animations, and claim your unique verified community badge.
+        </p>
+
+        <!-- Required X Handle & PFP Input -->
+        <div class="max-w-sm mx-auto mb-8 text-left">
+          <label for="handle-input" class="block font-mono text-[11px] font-bold uppercase tracking-widest mb-2">
+            1. Your X Username <span class="text-red-500">*</span>
+          </label>
+          <div class="relative mb-5">
+            <input
+              id="handle-input"
+              type="text"
+              placeholder="@yourhandle"
+              maxlength="24"
+              autocomplete="off"
+              oninput="clearEntryError()"
+              class="neo-input w-full px-4 py-3 font-mono text-sm"
+            />
+          </div>
+
+          <label class="block font-mono text-[11px] font-bold uppercase tracking-widest mb-2">
+            2. Upload Your X PFP <span class="text-red-500">*</span>
+          </label>
+          <div class="flex items-center gap-3">
+            <div id="welcome-pfp-preview" onclick="triggerPfpPicker()" title="Click to upload photo" class="w-16 h-16 rounded-xl border-2 border-[var(--border)] bg-[var(--surface-alt)] flex items-center justify-center overflow-hidden shrink-0 cursor-pointer">
+              <svg id="welcome-pfp-placeholder" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <img id="welcome-pfp-img" src="" alt="PFP Preview" class="hidden w-full h-full object-cover" style="display:none;" />
+            </div>
+            <div class="flex-1 flex flex-wrap items-center gap-2">
+              <button type="button" onclick="triggerPfpPicker()" class="neo-btn neo-btn-secondary px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">
+                Choose Photo
+              </button>
+              <input id="pfp-upload" type="file" accept="image/*" style="position:absolute;left:-9999px;opacity:0;width:1px;height:1px;" onchange="handlePfpUpload(event)" />
+              <button id="btn-remove-pfp" type="button" onclick="removePfp()" class="hidden neo-btn neo-btn-secondary px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-wider">
+                Remove
+              </button>
+            </div>
+          </div>
+          <p class="font-mono text-[10px] text-[var(--muted)] mt-2">
+            Required to enter. 100% private — stays inside your browser and appears on your badge.
+          </p>
+          <p id="entry-error" class="hidden font-mono text-[11px] font-bold text-red-500 mt-3"></p>
+        </div>
+
+        <!-- Primary Actions -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-8">
+          <button type="button" onclick="switchTab('flashcards')" class="neo-btn neo-btn-primary w-full sm:w-auto px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider">
+            Start Flashcards →
+          </button>
+          <button type="button" onclick="startQuiz()" class="neo-btn neo-btn-secondary w-full sm:w-auto px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider">
+            Take 20-Q Quiz
+          </button>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-3 gap-4 max-w-md mx-auto pt-6 border-t border-[var(--border)]">
+          <div>
+            <div class="font-mono text-2xl font-bold">100</div>
+            <div class="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)] mt-0.5">Flashcards</div>
+          </div>
+          <div>
+            <div class="font-mono text-2xl font-bold">20</div>
+            <div class="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)] mt-0.5">Shuffled Qs</div>
+          </div>
+          <div>
+            <div class="font-mono text-2xl font-bold">PNG</div>
+            <div class="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)] mt-0.5">X Badge</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 100 FLASHCARDS ==================== -->
+    <section id="tab-flashcards" class="hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-xl font-black uppercase tracking-tight">Flashcard Deck</h2>
+          <p class="font-mono text-xs text-[var(--muted)]">Click card or press Space to flip · Progress saved locally</p>
+        </div>
+        <div class="flex items-center gap-2 font-mono text-xs">
+          <span class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--surface)] font-bold">
+            Learned: <span id="learned-count">0</span> / 100
+          </span>
+        </div>
+      </div>
+
+      <!-- Category Filters + Jump -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="filterCards('All')" data-cat="All" class="cat-pill neo-btn neo-btn-primary px-3 py-1.5 font-mono text-[11px] font-bold uppercase">All (100)</button>
+          <button type="button" onclick="filterCards('Basics')" data-cat="Basics" class="cat-pill neo-btn neo-btn-secondary px-3 py-1.5 font-mono text-[11px] font-bold uppercase">Basics</button>
+          <button type="button" onclick="filterCards('Mechanics')" data-cat="Mechanics" class="cat-pill neo-btn neo-btn-secondary px-3 py-1.5 font-mono text-[11px] font-bold uppercase">Mechanics</button>
+          <button type="button" onclick="filterCards('Genesis')" data-cat="Genesis" class="cat-pill neo-btn neo-btn-secondary px-3 py-1.5 font-mono text-[11px] font-bold uppercase">Genesis</button>
+          <button type="button" onclick="filterCards('Safety')" data-cat="Safety" class="cat-pill neo-btn neo-btn-secondary px-3 py-1.5 font-mono text-[11px] font-bold uppercase">Safety</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <input id="jump-input" type="number" min="1" max="100" placeholder="Go #" class="neo-input w-20 px-2.5 py-1.5 font-mono text-xs text-center" />
+          <button type="button" onclick="jumpToCard()" class="neo-btn neo-btn-secondary px-3 py-1.5 font-mono text-[11px] font-bold uppercase">Go</button>
+        </div>
+      </div>
+
+      <!-- 3D Card -->
+      <div class="perspective w-full h-72 sm:h-80 mb-5 cursor-pointer" onclick="flipCard()">
+        <div id="flashcard-inner" class="flip-inner">
+          <!-- Front -->
+          <div class="flip-face neo-card p-6 sm:p-8">
+            <div class="flex items-center justify-between font-mono text-[11px] font-bold uppercase">
+              <span id="card-category" class="px-2 py-0.5 border border-[var(--border)] rounded bg-[var(--surface-alt)]">Basics</span>
+              <span id="card-counter">#1 / 100</span>
+            </div>
+            <div class="text-center my-auto px-2">
+              <div class="font-mono text-[10px] uppercase tracking-widest text-[var(--muted)] mb-2">Question / Concept</div>
+              <h3 id="card-front" class="text-xl sm:text-2xl font-black tracking-tight">Loading...</h3>
+            </div>
+            <div class="text-center font-mono text-[10px] uppercase tracking-widest text-[var(--muted)]">
+              Tap or press Space to reveal answer
+            </div>
+          </div>
+          <!-- Back -->
+          <div class="flip-face flip-back neo-card p-6 sm:p-8" style="background-color: var(--text); color: var(--bg);">
+            <div class="flex items-center justify-between font-mono text-[11px] font-bold uppercase">
+              <span class="px-2 py-0.5 border border-current rounded">Answer</span>
+              <span id="card-counter-back">#1 / 100</span>
+            </div>
+            <div class="text-center my-auto px-2">
+              <p id="card-back" class="text-base sm:text-lg font-medium leading-relaxed">Loading...</p>
+            </div>
+            <div class="text-center font-mono text-[10px] uppercase tracking-widest opacity-70">
+              Tap to flip back
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="prevCard()" class="neo-btn neo-btn-secondary px-4 py-2 font-mono text-xs font-bold uppercase">← Prev</button>
+          <button type="button" onclick="nextCard()" class="neo-btn neo-btn-primary px-4 py-2 font-mono text-xs font-bold uppercase">Next →</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="shuffleCards()" class="neo-btn neo-btn-secondary px-3 py-2 font-mono text-xs font-bold uppercase">Shuffle</button>
+          <button id="btn-mark-learned" type="button" onclick="toggleLearned()" class="neo-btn neo-btn-secondary px-3 py-2 font-mono text-xs font-bold uppercase">Mark Learned</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 20-QUESTION QUIZ ==================== -->
+    <section id="tab-quiz" class="hidden">
+      <div class="neo-card max-w-3xl mx-auto p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[var(--border)]">
+          <div class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
+            Question <span id="quiz-progress" class="text-[var(--text)]">1</span> / 20
+          </div>
+          <div class="flex items-center gap-2 font-mono text-xs">
+            <span class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] text-[var(--muted)]">
+              Session: <span id="quiz-session-id" class="text-[var(--text)] font-semibold">#CNRX-0000</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] font-semibold">
+              Score: <span id="quiz-score">0</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Animated Progress Bar -->
+        <div class="w-full h-1.5 rounded-full bg-[var(--surface-alt)] overflow-hidden mb-6 border border-[var(--border)]">
+          <div id="quiz-progress-bar" class="h-full bg-[var(--text)] transition-all duration-300 ease-out" style="width: 5%;"></div>
+        </div>
+
+        <h3 id="quiz-question" class="text-lg sm:text-xl font-bold mb-6 leading-snug tracking-tight">
+          Ready to start the 20-question quiz?
+        </h3>
+
+        <div id="quiz-options" class="grid grid-cols-1 gap-3 mb-6"></div>
+
+        <div id="quiz-feedback" class="hidden p-4 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] mb-6">
+          <div id="quiz-feedback-title" class="font-mono text-xs font-bold uppercase mb-1"></div>
+          <p id="quiz-feedback-text" class="text-sm text-[var(--muted)]"></p>
+        </div>
+
+        <div class="flex items-center justify-end gap-3">
+          <button id="btn-next-q" type="button" onclick="nextQuestion()" class="hidden neo-btn neo-btn-primary px-5 py-2 font-mono text-xs font-bold uppercase">
+            Next Question →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: REFERENCE & SAFETY ==================== -->
+    <section id="tab-reference" class="hidden">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="neo-card p-5">
+          <div class="font-mono text-xs font-bold uppercase mb-3">[ 01 ] Official Links</div>
+          <ul class="space-y-2 text-sm font-mono">
+            <li>• Website: <strong>cancore.io</strong></li>
+            <li>• Genesis: <strong>genesis.cancore.io</strong></li>
+            <li>• Docs: <strong>docs.cancore.io</strong></li>
+            <li>• X Handle: <strong>@cancore</strong></li>
+          </ul>
+        </div>
+        <div class="neo-card p-5">
+          <div class="font-mono text-xs font-bold uppercase mb-3">[ 02 ] Genesis Season 1</div>
+          <ul class="space-y-2 text-sm">
+            <li>• <strong>50M CNRX</strong> community points/rewards pool.</li>
+            <li>• Weekly Friday drops for active participants.</li>
+            <li>• Hold LP positions for <strong>72+ hours</strong> to qualify.</li>
+            <li>• Always verify settlement via Order ID.</li>
+          </ul>
+        </div>
+        <div class="neo-card p-5">
+          <div class="font-mono text-xs font-bold uppercase mb-3">[ 03 ] Anti-Scam Safety</div>
+          <ul class="space-y-2 text-sm">
+            <li>• Never share your seed phrase or private keys.</li>
+            <li>• Double-check domain spelling before signing.</li>
+            <li>• Watch out for copycat X handles and fake DMs.</li>
+            <li>• Confirm you are on official Cancore channels.</li>
+          </ul>
+        </div>
+        <div class="neo-card p-5">
+          <div class="font-mono text-xs font-bold uppercase mb-3">[ 04 ] Official Docs &amp; SDK</div>
+          <ul class="space-y-2 text-sm">
+            <li>• <strong>Allocation-DvP</strong> (Canton↔Canton) moves both legs + fee atomically in one tx.</li>
+            <li>• <strong>HTLC</strong> is used for cross-chain swaps (ETH, Arb, BNB, Tron).</li>
+            <li>• 5 packages: <span class="font-mono text-xs">@cancore/client, wallet, dapp-connector, mcp, contracts</span>.</li>
+            <li>• Default <span class="font-mono text-xs">maxFeeRate</span> is <strong>1.5%</strong>; max settlement window is <strong>3 hours</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: BADGE CARD ==================== -->
+    <section id="tab-badge" class="hidden">
+      <div class="max-w-lg mx-auto">
+        <!-- Live Preview Card -->
+        <div id="badge-card-preview" class="relative overflow-hidden rounded-2xl border-2 border-white bg-[#0a0a0a] text-white p-6 sm:p-8 shadow-2xl mb-6 anim-badge">
+          <!-- Subtle Cancore Logo Watermark -->
+          <svg viewBox="0 0 100 100" class="pointer-events-none absolute -right-10 -bottom-10 w-56 h-56 opacity-[0.07]" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 33 23 A 17 17 0 0 0 67 23 Z" fill="#ffffff" />
+            <path d="M 33 77 A 17 17 0 0 1 67 77 Z" fill="#ffffff" />
+            <path d="M 23 33 A 17 17 0 0 1 23 67 Z" fill="#ffffff" />
+            <path d="M 77 33 A 17 17 0 0 0 77 67 Z" fill="#ffffff" />
+            <rect x="41.5" y="41.5" width="17" height="17" fill="#ffffff" />
+          </svg>
+
+          <!-- Top Header with Cancore Logo -->
+          <div class="relative z-10 flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-neutral-300 mb-6">
+            <div class="flex items-center gap-2.5">
+              <div id="badge-top-logo" class="w-7 h-7 rounded-md overflow-hidden border border-white/30 bg-[#07080d] shrink-0">
+                <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="100" height="100" fill="#0b0d14" />
+                  <path d="M 33 23 A 17 17 0 0 0 67 23 Z" fill="#f3f4f6" />
+                  <path d="M 33 77 A 17 17 0 0 1 67 77 Z" fill="#f3f4f6" />
+                  <path d="M 23 33 A 17 17 0 0 1 23 67 Z" fill="#f3f4f6" />
+                  <path d="M 77 33 A 17 17 0 0 0 77 67 Z" fill="#f3f4f6" />
+                  <rect x="41.5" y="41.5" width="17" height="17" fill="#ffffff" />
+                </svg>
+              </div>
+              <span>Cancore &amp; Canton Network</span>
+            </div>
+            <span id="badge-id-tag" class="px-2 py-0.5 rounded border border-white/20 bg-white/5">ID #CNRX-0000</span>
+          </div>
+
+          <div class="relative z-10 flex items-center gap-4 mb-6">
+            <div id="badge-avatar-box" class="w-16 h-16 rounded-xl border-2 border-white bg-[#07080d] text-white flex items-center justify-center shrink-0 overflow-hidden shadow-lg">
+              <svg id="badge-emblem-svg" viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="badgeCancoreBg" cx="50%" cy="50%" r="65%">
+                    <stop offset="0%" stop-color="#191c26" />
+                    <stop offset="100%" stop-color="#050508" />
+                  </radialGradient>
+                  <radialGradient id="badgeCenterGlow" cx="50%" cy="50%" r="60%">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="100%" stop-color="#c9cdd6" />
+                  </radialGradient>
+                </defs>
+                <rect width="100" height="100" fill="url(#badgeCancoreBg)" />
+                <path d="M 33 23 A 17 17 0 0 0 67 23 Z" fill="#f3f4f6" />
+                <path d="M 33 77 A 17 17 0 0 1 67 77 Z" fill="#f3f4f6" />
+                <path d="M 23 33 A 17 17 0 0 1 23 67 Z" fill="#f3f4f6" />
+                <path d="M 77 33 A 17 17 0 0 0 77 67 Z" fill="#f3f4f6" />
+                <rect x="41.5" y="41.5" width="17" height="17" fill="url(#badgeCenterGlow)" />
+              </svg>
+              <img id="badge-pfp-img" src="" alt="User PFP" class="hidden w-full h-full object-cover" style="display:none;" />
+            </div>
+            <div>
+              <div id="badge-edition-tag" class="font-mono text-[10px] uppercase tracking-widest text-neutral-400">Certified Community Member</div>
+              <div id="badge-handle" class="text-2xl font-black tracking-tight">@CommunityMember</div>
+            </div>
+          </div>
+
+          <div class="relative z-10 border-t border-white/15 pt-4 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-widest text-neutral-400">Quiz Score &amp; Rank</div>
+              <div id="badge-score-rank" class="font-mono text-base font-bold">0 / 20 — Rookie (Keep Practicing)</div>
+            </div>
+            <div id="badge-verified-pill" class="px-3 py-1 rounded border border-white font-mono text-[10px] font-bold uppercase">
+              Verified
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 mb-3">
+          <button type="button" onclick="downloadBadge()" class="neo-btn neo-btn-primary flex-1 px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider">
+            Download PNG Badge
+          </button>
+          <button type="button" onclick="shareOnX()" class="neo-btn neo-btn-secondary flex-1 px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider">
+            Share on X ↗
+          </button>
+        </div>
+        <button type="button" onclick="cycleBadgeTheme()" class="neo-btn neo-btn-secondary w-full px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-wider">
+          Shuffle Card Design (<span id="badge-theme-name">Auto</span>)
+        </button>
+
+        <!-- Offscreen Canvas for PNG export -->
+        <canvas id="badge-canvas" width="900" height="500" class="hidden"></canvas>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="w-full border-t border-[var(--border)] bg-[var(--surface)]/60 backdrop-blur-md py-5 px-4 mt-auto">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-[11px] text-[var(--muted)]">
+      <span>Cancore &amp; Canton Network Community Portal</span>
+      <div class="flex items-center gap-4">
+        <a href="https://cancore.io" target="_blank" rel="noopener" class="hover:text-[var(--text)] transition">cancore.io</a>
+        <a href="https://genesis.cancore.io" target="_blank" rel="noopener" class="hover:text-[var(--text)] transition">genesis.cancore.io</a>
+        <a href="https://docs.cancore.io" target="_blank" rel="noopener" class="hover:text-[var(--text)] transition">docs.cancore.io</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--text)] text-[var(--bg)] font-mono text-xs font-bold uppercase shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    Notification
+  </div>
+
+  <script>
+    // -------------------- 1. 100 FLASHCARDS --------------------
+    const ORIGINAL_FLASHCARDS = (() => {
+      const cards = [];
+      const basics = [
+        ["What is Cancore?", "A privacy-enabled cross-chain & Canton-native trading hub with atomic settlement and self-custody."],
+        ["What is Canton Network?", "A public-permissioned institutional blockchain offering sub-transaction privacy and atomic composability."],
+        ["What is Canton Coin (CC)?", "The native utility token of the Canton Network used to pay network fees and reward ecosystem participants."],
+        ["What is an RWA?", "Real-World Asset — tokenized traditional assets like T-bills, bonds, equities, or commodities on-chain."],
+        ["What is self-custody?", "Only you hold your recovery phrase and derived private keys; Cancore never stores them."],
+        ["What is sub-transaction privacy?", "Each party only sees the parts of a ledger transaction they are legally entitled to see."],
+        ["What is the Global Synchronizer?", "The decentralized backbone that sequences and commits atomic cross-application transactions on Canton."],
+        ["What is CIP-56?", "The Canton token standard enabling interoperability and Delivery-versus-Payment (Allocation-DvP)."],
+        ["What is USDCx (xReserve)?", "Circle-backed cross-chain stablecoin routing used for seamless liquidity across Canton."],
+        ["What is Cancore Wallet?", "A self-custody wallet supporting multi-language recovery phrases and native Canton signing."],
+        ["What is a P2P order book?", "A peer-to-peer market where makers post direct swap offers and takers accept them atomically."],
+        ["What is an AMM pool?", "An Automated Market Maker liquidity pool that prices swaps algorithmically around the clock."],
+        ["What are Strategies on Cancore?", "Curated yield and liquidity pools designed for streamlined capital deployment."],
+        ["What is Autopilot?", "A feature turning plain-language trading rules into programmable on-chain execution policies."],
+        ["What is @cancore/client?", "The core TypeScript SDK handling quotes, ceremonies, and pre-sign security checks."],
+        ["What is @cancore/wallet?", "The SDK package managing self-custody keys, derivation, and local transaction signing."],
+        ["What is @cancore/dapp-connector?", "The CIP-0103 compliant connector allowing dApps to request signatures from Cancore Wallet."],
+        ["What is @cancore/mcp?", "The Model Context Protocol package enabling AI agents to propose queued swap intents for user approval."],
+        ["What is @cancore/contracts?", "The SDK package holding shared contract types, schemas, and trusted ledger constants."],
+        ["What is the official Cancore website?", "cancore.io — always double-check the spelling before connecting a wallet."],
+        ["What is the official Genesis portal?", "genesis.cancore.io — the dedicated hub for Genesis Season 1 quests and points."],
+        ["What is the official Docs URL?", "docs.cancore.io — the authoritative technical guide for users and developers."],
+        ["What is the official X handle?", "@cancore — beware of copycat accounts using underscores or extra letters."],
+        ["Why no wrapped tokens?", "Cancore uses HTLC atomic swaps cross-chain and Allocation-DvP on Canton, avoiding bridge IOUs."],
+        ["Who controls AI agent trades?", "You do. AI agents via MCP can only queue transaction intents; you verify and sign every execution."]
+      ];
+      const mechanics = [
+        ["What is an HTLC?", "Hash Time-Locked Contract — locks funds using a cryptographic hash and a refund timeout."],
+        ["How do cross-chain swaps settle?", "Via matched HTLCs across Canton and chains like Ethereum, Arbitrum, BNB Chain, and Tron."],
+        ["What unlocks the second HTLC leg?", "Revealing the secret preimage on one leg automatically lets the counterparty claim the other."],
+        ["What if an HTLC times out?", "Funds refund strictly back to the original sender — no third-party escrow needed."],
+        ["What is Allocation-DvP?", "Native Canton↔Canton Delivery-versus-Payment through AllocationFactory in a single ledger tx."],
+        ["Does Allocation-DvP use HTLC?", "No. Canton↔Canton swaps move both legs and the fee atomically with no hash lock or HTLC fallback."],
+        ["What package runs native swaps?", "The cancore-swap package using the token standard's AllocationFactory."],
+        ["What is maxFeeRate default?", "1.5% — the pre-sign SDK fee ceiling checked automatically before you sign."],
+        ["What is maxSettlementWindowMs?", "3 hours — the maximum settlement window accepted by @cancore/client pre-sign checks."],
+        ["What is DEFAULT_TRUSTED_PACKAGES?", "The pinned list of verified package IDs the SDK enforces before approving a ceremony."],
+        ["What is DEFAULT_INSTRUMENT_ADMINS?", "Pinned registrars/admins (e.g., DSO for CC, plus CBTC/USDCx/HECTO) verified pre-sign."],
+        ["What is DEFAULT_FEE_RECIPIENTS?", "Pinned addresses allowed to receive platform fees during DvP settlement."],
+        ["What triggers a CeremonyError?", "Any mismatch in transaction hash, package ID, fee ceiling, recipient, or settlement window."],
+        ["What is a Maker offer?", "A posted swap order waiting for a taker; makers can cancel unfilled offers directly."],
+        ["What is a Taker?", "The party that accepts an existing maker offer and initiates atomic settlement."],
+        ["What is the standard platform fee?", "0.5% trade fee on standard swaps, settled transparently in the same transaction."],
+        ["What is the LP profit split?", "An 80/20 liquidity provider profit split rewarding capital providers."],
+        ["What is a partner-bot role?", "An invite-code account role that pays no network fee and can earn cashback on qualifying bot trades."],
+        ["Why check Order ID?", "Your Order ID uniquely tracks each leg of settlement, timestamps, and final ledger status."],
+        ["What is CIP-0103?", "The Canton dApp connector standard for secure wallet-to-dApp communication."],
+        ["Where are private keys derived?", "Strictly client-side inside your browser or local wallet environment."],
+        ["What chains pair with Canton?", "Ethereum, Arbitrum, BNB Chain, and Tron via native HTLC atomic swaps."],
+        ["What happens if a pre-sign check fails?", "The SDK halts immediately and refuses to sign, protecting you from tampered payloads."],
+        ["What is atomic settlement?", "Both sides of a trade succeed together or both fail together — never half-filled."],
+        ["Why verify instrument admins?", "To prevent spoofed tokens with the same ticker from replacing genuine CC, USDCx, or CBTC."]
+      ];
+      const genesis = [
+        ["What is Genesis Season 1?", "Cancore's flagship community campaign rewarding early traders, LPs, and contributors."],
+        ["How big is the CNRX pool?", "50M CNRX allocated for Genesis Season 1 community rewards."],
+        ["When are weekly drops?", "Every Friday — consistent weekly participation helps maximize your standing."],
+        ["What is the 72-hour LP rule?", "Liquidity positions must be held for at least 72 continuous hours to qualify for LP rewards."],
+        ["What activities earn points?", "Trading, cross-chain transfers, qualifying LP holds, Discord roles, and Friday drops."],
+        ["What was Cancore's seed round?", "$7.2M seed funding at a $60M FDV."],
+        ["How do you verify official quests?", "Only interact with quests listed on genesis.cancore.io and official Discord announcements."],
+        ["Should you rush wash-trades?", "No — focus on genuine swaps, long-term LP holds, and organic community contributions."],
+        ["Do Discord roles matter?", "Yes, active community contributors and educators can earn recognized Discord roles."],
+        ["What is an Atomic Master?", "A high-scoring community badge rank earned by scoring 16–18 / 20 in this quest."],
+        ["What is a Canton Architect?", "The top badge rank earned by scoring 19–20 / 20 in this quest."],
+        ["What is a Genesis Explorer?", "A badge rank earned by scoring 10–12 / 20 in this quest."],
+        ["What is a Session ID (#CNRX-XXXX)?", "A unique identifier generated for every shuffled quiz run to distinguish each attempt."],
+        ["Why share your Quest badge?", "It showcases your verified ecosystem knowledge with your X handle and PFP."],
+        ["Where do you check Genesis points?", "Directly on genesis.cancore.io after connecting through official links."],
+        ["Can newcomers join mid-season?", "Yes — weekly Friday drops and flashcards help new members catch up fast."],
+        ["How to learn Cancore fast?", "Complete these 100 flashcards, review the Reference tab, and take the shuffled quiz."],
+        ["What makes a great thread?", "Clear plain-English breakdowns of atomic swaps, Canton privacy, and safety tips."],
+        ["Why are fun facts effective?", "Short, digestible facts help community members remember key mechanics without dense docs."],
+        ["Does Genesis require sharing keys?", "Never. No legitimate campaign will ever ask for your recovery phrase."],
+        ["How do you avoid missing drops?", "Follow @cancore on X with notifications on and check official Discord announcements."],
+        ["Are points live before TGE?", "Yes — Season 1 tracks activity prior to Token Generation Event (TGE)."],
+        ["What is TGE?", "Token Generation Event — the official launch date when a protocol's token goes live."],
+        ["What if someone sells CNRX now?", "Scam alert! Pre-TGE tokens are not live on random DEXs or OTC DMs."],
+        ["Best weekly routine?", "Check Friday drops, maintain 72h+ LP holds, verify Order IDs, and help onboard newcomers."]
+      ];
+      const safety = [
+        ["Rule #1 of Web3 safety?", "Never share your seed phrase, recovery words, or private key with anyone — ever."],
+        ["Will Cancore DM you first?", "No. Official team members and moderators will never DM you asking to validate a wallet."],
+        ["How to spot a fake X handle?", "Check follower history, subtle typos (e.g., extra underscores or swapped letters), and official links."],
+        ["What is a phishing domain?", "A lookalike website (like cancore-claim.xyz) built to steal wallet signatures or keys."],
+        ["What should you do pre-TGE?", "Ignore anyone claiming to sell early CNRX or offering secret airdrop claims via DM."],
+        ["Why use bookmarks?", "Bookmark cancore.io, genesis.cancore.io, and docs.cancore.io so you never click spoofed ads."],
+        ["What is a blind signature risk?", "Signing an unreadable payload can drain assets if you don't verify what it authorizes."],
+        ["How does @cancore/client help?", "It checks pinned package IDs, fee recipients, fee rate ceiling, and tx hash before signing."],
+        ["What if a link feels urgent?", "Pause. 'Claim in 10 minutes' urgency is a classic social-engineering scam tactic."],
+        ["Should you paste recovery words?", "Only inside your own trusted offline/local wallet interface when restoring."],
+        ["How to verify contract addresses?", "Cross-check exclusively via docs.cancore.io and official pinned Discord channels."],
+        ["What is a fake airdrop reply?", "Bot replies under official X posts linking to malicious 'Claim Now' sites."],
+        ["What if your PFP is uploaded here?", "In this Quest app, your PFP stays 100% private inside your browser — never sent to a server."],
+        ["Why verify Discord invite links?", "Expired or spoofed Discord links can lead to fake verification bots that steal assets."],
+        ["What is a dust attack?", "Tiny unsolicited tokens sent to trick you into interacting with a phishing contract."],
+        ["Should you install unknown extensions?", "No. Malicious browser extensions can swap clipboard addresses or hijack wallet popups."],
+        ["What is clipboard hijacking?", "Malware that secretly replaces a pasted wallet address with the attacker's address."],
+        ["Always double-check what?", "The first and last 4–6 characters of any destination address before confirming."],
+        ["What if you see a fake mod?", "Report and block immediately. Never click 'support ticket' links sent in unsolicited DMs."],
+        ["Why keep OS & browser updated?", "Security patches close vulnerabilities that malicious sites exploit."],
+        ["What is a honeypot token?", "A scam token you can buy easily but are programmatically blocked from selling."],
+        ["How to handle QR codes?", "Treat unknown QR codes like unknown links — verify the source before scanning."],
+        ["What if you accidentally click a link?", "Do NOT connect or sign anything; close the tab immediately."],
+        ["What is a hardware wallet?", "A dedicated physical device that signs transactions while keeping private keys offline."],
+        ["Best community habit?", "Warn newcomers politely when you spot impersonators or fake airdrop links."]
+      ];
+
+      basics.forEach(([q, a]) => cards.push({ category: 'Basics', q, a }));
+      mechanics.forEach(([q, a]) => cards.push({ category: 'Mechanics', q, a }));
+      genesis.forEach(([q, a]) => cards.push({ category: 'Genesis', q, a }));
+      safety.forEach(([q, a]) => cards.push({ category: 'Safety', q, a }));
+      return cards.map((c, i) => ({ ...c, id: i + 1 }));
+    })();
+
+    // -------------------- 2. 20-QUESTION QUIZ BANK (COMMUNITY + DOCS/SDK) --------------------
+    const QUIZ_BANK = [
+      {
+        q: "How do Canton ↔ Canton swaps settle inside Cancore?",
+        options: ["Allocation-DvP via AllocationFactory in one atomic ledger tx", "Wrapped ERC-20 bridge tokens", "Manual admin multisig escrow", "Timed HTLC fallback on Ethereum"],
+        answer: 0,
+        explain: "According to docs.cancore.io, native Canton↔Canton swaps use Allocation-DvP via the cancore-swap package—no hash lock, no escrow, and no HTLC fallback."
+      },
+      {
+        q: "Which mechanism powers cross-chain swaps between Canton and ETH, Arbitrum, BNB Chain, or Tron?",
+        options: ["Matched HTLC atomic swaps", "Centralized custodian IOUs", "Email verification codes", "Weekly batch settlements"],
+        answer: 0,
+        explain: "Cross-chain swaps use Hash Time-Locked Contracts (HTLCs) where revealing the preimage unlocks the counterparty leg, and timeouts refund the sender."
+      },
+      {
+        q: "What is the default maxFeeRate ceiling checked by @cancore/client before signing?",
+        options: ["1.5%", "5.0%", "0.1%", "10.0%"],
+        answer: 0,
+        explain: "The SDK enforces a default maxFeeRate of 1.5% as part of its pre-sign security verification."
+      },
+      {
+        q: "What is the maximum settlement window (maxSettlementWindowMs) allowed by @cancore/client?",
+        options: ["3 hours", "30 seconds", "7 days", "24 hours"],
+        answer: 0,
+        explain: "Pre-sign checks cap the settlement window at 3 hours to limit prolonged locked exposure."
+      },
+      {
+        q: "What error does @cancore/client throw if a pre-sign security check fails?",
+        options: ["CeremonyError", "GasLimitError", "BridgeOfflineError", "NullWalletError"],
+        answer: 0,
+        explain: "Any mismatch in transaction hash, package ID, instrument admin, fee rate, or fee recipient triggers a CeremonyError before signing."
+      },
+      {
+        q: "Which SDK package allows AI agents to propose queued swap intents for user verification?",
+        options: ["@cancore/mcp", "@cancore/contracts", "@cancore/charts", "@cancore/miner"],
+        answer: 0,
+        explain: "@cancore/mcp implements Model Context Protocol tools while keeping final signing strictly in the user's hands."
+      },
+      {
+        q: "Which standard does @cancore/dapp-connector follow?",
+        options: ["CIP-0103", "ERC-721", "BIP-39 only", "HTTP-404"],
+        answer: 0,
+        explain: "@cancore/dapp-connector implements CIP-0103 for secure dApp-to-wallet communication."
+      },
+      {
+        q: "What does DEFAULT_INSTRUMENT_ADMINS verify before signing?",
+        options: ["Genuine pinned registrars for assets like CC, CBTC, USDCx, and HECTO", "Your Discord username", "The user's screen brightness", "Social media follower count"],
+        answer: 0,
+        explain: "Pinning instrument admins prevents spoofed assets with matching tickers from impersonating real tokens."
+      },
+      {
+        q: "What benefit does an invite-code partner-bot role receive?",
+        options: ["Zero network fee and potential cashback on qualifying bot trades", "Free hardware wallet every week", "Admin access to user recovery phrases", "Guaranteed 100% APY"],
+        answer: 0,
+        explain: "Partner-bot accounts pay no network fee and can earn cashback on platform fees from qualifying trades."
+      },
+      {
+        q: "How big is the Cancore Genesis Season 1 CNRX rewards pool?",
+        options: ["50M CNRX", "5M CNRX", "500K CNRX", "1B CNRX"],
+        answer: 0,
+        explain: "Genesis Season 1 features a 50M CNRX community rewards pool."
+      },
+      {
+        q: "How long must LP positions be held to qualify under the Genesis rule?",
+        options: ["72+ hours", "10 minutes", "1 hour", "30 days"],
+        answer: 0,
+        explain: "Liquidity providers need to hold positions for at least 72 continuous hours to qualify."
+      },
+      {
+        q: "Which day of the week are Genesis community drops held?",
+        options: ["Friday", "Monday", "Wednesday", "Sunday"],
+        answer: 0,
+        explain: "Weekly community drops happen every Friday."
+      },
+      {
+        q: "What is Cancore's official Genesis portal URL?",
+        options: ["genesis.cancore.io", "cancore-airdrop.xyz", "claim-cancore.net", "cancore-free.org"],
+        answer: 0,
+        explain: "Always bookmark genesis.cancore.io, cancore.io, and docs.cancore.io to stay safe from phishing sites."
+      },
+      {
+        q: "What is the native utility token of the Canton Network?",
+        options: ["Canton Coin (CC)", "CanToken (CTK)", "WarpCoin (WPC)", "AlphaDollar (ALD)"],
+        answer: 0,
+        explain: "Canton Coin (CC) is the native utility token used for fees and rewarding participants."
+      },
+      {
+        q: "What was Cancore's seed round and FDV?",
+        options: ["$7.2M seed at $60M FDV", "$1M seed at $10M FDV", "$50M seed at $500M FDV", "$20M seed at $120M FDV"],
+        answer: 0,
+        explain: "Cancore raised a $7.2M seed round at a $60M fully diluted valuation."
+      },
+      {
+        q: "What is the standard platform trade fee and LP profit split?",
+        options: ["0.5% trade fee & 80/20 LP split", "5% trade fee & 50/50 split", "2% trade fee & 90/10 split", "0% fee & 10/90 split"],
+        answer: 0,
+        explain: "Standard swaps carry a 0.5% trade fee with an 80/20 LP profit split."
+      },
+      {
+        q: "What makes Canton Network unique for institutions?",
+        options: ["Sub-transaction privacy with atomic composability", "No encryption anywhere", "Mandatory public usernames", "Single-server SQLite database"],
+        answer: 0,
+        explain: "Each party only sees the parts of a transaction they are authorized to see, while still settling atomically."
+      },
+      {
+        q: "Which token standard powers interoperable assets on Canton?",
+        options: ["CIP-56", "ERC-1155", "SPL-20", "TRC-10"],
+        answer: 0,
+        explain: "CIP-56 is the Canton token standard enabling Allocation-DvP settlement."
+      },
+      {
+        q: "What should you do if someone DMs you offering pre-TGE CNRX tokens?",
+        options: ["Treat it as a scam, block, and report", "Send a small test deposit", "Share your recovery phrase to verify", "Click their urgent claim link"],
+        answer: 0,
+        explain: "Pre-TGE tokens are not sold via DMs or random DEXs. Official mods will never DM you first."
+      },
+      {
+        q: "Where are your recovery phrase and private keys stored in Cancore Wallet?",
+        options: ["Exclusively on your own device (self-custody)", "On Cancore's public website", "In a shared Discord channel", "Inside @cancore's X bio"],
+        answer: 0,
+        explain: "Cancore Wallet is strictly self-custody — recovery phrases and derived keys never leave your side."
+      }
+    ];
+
+    const QUIZ_LENGTH = QUIZ_BANK.length; // 20
+
+    // -------------------- 3. APP STATE --------------------
+    let deck = [...ORIGINAL_FLASHCARDS];
+    let currentCardIndex = 0;
+    let isFlipped = false;
+    let learnedIds = new Set(JSON.parse(localStorage.getItem('cancore_learned_ids') || '[]'));
+
+    let quizSessionId = '#CNRX-0000';
+    let activeQuiz = [];
+    let currentQuizIndex = 0;
+    let quizScore = 0;
+    let hasAnsweredCurrent = false;
+
+    let userPfpDataUrl = null;
+    let userPfpImage = null;
+
+    // -------------------- 3B. SOUND EFFECTS (WEB AUDIO API) --------------------
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', vol = 0.08, delay = 0) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + delay + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration + 0.02);
+    }
+
+    function playClick() { playTone(520, 0.06, 'triangle', 0.05); }
+    function playCorrect() { playTone(523.25, 0.14, 'triangle', 0.09, 0); playTone(659.25, 0.18, 'triangle', 0.09, 0.09); }
+    function playWrong() { playTone(190, 0.16, 'sawtooth', 0.06, 0); playTone(155, 0.22, 'sawtooth', 0.06, 0.1); }
+    function playFanfare() {
+      playTone(523.25, 0.16, 'triangle', 0.09, 0);
+      playTone(659.25, 0.16, 'triangle', 0.09, 0.1);
+      playTone(783.99, 0.2, 'triangle', 0.09, 0.2);
+      playTone(1046.5, 0.38, 'triangle', 0.1, 0.32);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const icon = document.getElementById('sound-icon');
+      if (icon) icon.textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playClick();
+      showToast(soundEnabled ? 'Sound ON' : 'Sound OFF');
+    }
+
+    // -------------------- 4. HELPERS --------------------
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      document.getElementById('theme-icon').textContent = isDark ? '☀' : '☾';
+    }
+
+    function getUserHandle() {
+      const input = document.getElementById('handle-input');
+      const raw = input ? input.value.trim().replace(/^@+/, '') : '';
+      return raw ? `@${raw}` : '@CommunityMember';
+    }
+
+    function getRankLabel(score) {
+      if (score >= 19) return 'Canton Architect (S-Tier)';
+      if (score >= 16) return 'Atomic Master (A-Tier)';
+      if (score >= 13) return 'DvP Specialist (B-Tier)';
+      if (score >= 10) return 'Genesis Explorer (C-Tier)';
+      if (score >= 6) return 'Cancore Learner (D-Tier)';
+      if (score >= 3) return 'Newcomer (E-Tier)';
+      return 'Rookie (Keep Practicing)';
+    }
+
+    // -------------------- 5. REQUIRED ENTRY VALIDATION & PFP --------------------
+    function clearEntryError() {
+      const errEl = document.getElementById('entry-error');
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
+    }
+
+    function showEntryError(msg) {
+      const errEl = document.getElementById('entry-error');
+      if (errEl) {
+        errEl.textContent = msg;
+        errEl.classList.remove('hidden');
+      }
+      showToast(msg);
+    }
+
+    function hasValidEntry() {
+      const input = document.getElementById('handle-input');
+      const raw = input ? input.value.trim().replace(/^@+/, '') : '';
+      if (!raw) {
+        showEntryError('Please enter your X username first.');
+        if (input) input.focus();
+        return false;
+      }
+      if (!userPfpDataUrl) {
+        showEntryError('Please upload your X PFP before continuing.');
+        return false;
+      }
+      clearEntryError();
+      return true;
+    }
+
+    function triggerPfpPicker() {
+      const input = document.getElementById('pfp-upload');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    function handlePfpUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      // Instant preview via Object URL
+      try {
+        userPfpDataUrl = URL.createObjectURL(file);
+        clearEntryError();
+        updatePfpPreviews();
+      } catch (err) {
+        // Fallback to FileReader below
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        userPfpDataUrl = e.target.result;
+        clearEntryError();
+        updatePfpPreviews();
+
+        const img = new Image();
+        img.onload = () => {
+          userPfpImage = img;
+          updatePfpPreviews();
+          showToast('PFP added to your badge!');
+        };
+        img.onerror = () => {
+          showToast('Image format not supported. Try PNG or JPG.');
+        };
+        img.src = userPfpDataUrl;
+      };
+      reader.onerror = () => {
+        showToast('Failed to read file. Please try again.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removePfp() {
+      userPfpDataUrl = null;
+      userPfpImage = null;
+      const input = document.getElementById('pfp-upload');
+      if (input) input.value = '';
+      updatePfpPreviews();
+      showToast('PFP removed');
+    }
+
+    function updatePfpPreviews() {
+      const wImg = document.getElementById('welcome-pfp-img');
+      const wPlaceholder = document.getElementById('welcome-pfp-placeholder');
+      const removeBtn = document.getElementById('btn-remove-pfp');
+      const bImg = document.getElementById('badge-pfp-img');
+      const bSvg = document.getElementById('badge-emblem-svg');
+
+      if (userPfpDataUrl) {
+        if (wImg) { wImg.src = userPfpDataUrl; wImg.classList.remove('hidden'); wImg.style.display = 'block'; }
+        if (wPlaceholder) { wPlaceholder.classList.add('hidden'); wPlaceholder.style.display = 'none'; }
+        if (removeBtn) removeBtn.classList.remove('hidden');
+        if (bImg) { bImg.src = userPfpDataUrl; bImg.classList.remove('hidden'); bImg.style.display = 'block'; }
+        if (bSvg) { bSvg.classList.add('hidden'); bSvg.style.display = 'none'; }
+      } else {
+        if (wImg) { wImg.src = ''; wImg.classList.add('hidden'); wImg.style.display = 'none'; }
+        if (wPlaceholder) { wPlaceholder.classList.remove('hidden'); wPlaceholder.style.display = 'block'; }
+        if (removeBtn) removeBtn.classList.add('hidden');
+        if (bImg) { bImg.src = ''; bImg.classList.add('hidden'); bImg.style.display = 'none'; }
+        if (bSvg) { bSvg.classList.remove('hidden'); bSvg.style.display = 'block'; }
+      }
+    }
+
+    // -------------------- 6. NAVIGATION --------------------
+    function switchTab(tabName) {
+      if (tabName !== 'welcome' && !hasValidEntry()) return;
+
+      const tabs = ['welcome', 'flashcards', 'quiz', 'reference', 'badge'];
+      tabs.forEach((t) => {
+        const el = document.getElementById(`tab-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tabName);
+        if (el) el.classList.toggle('block', t === tabName);
+        const nav = document.getElementById(`nav-${t}`);
+        if (nav) {
+          nav.classList.toggle('bg-[var(--surface)]', t === tabName);
+          nav.classList.toggle('text-[var(--text)]', t === tabName);
+          nav.classList.toggle('border-[var(--border)]', t === tabName);
+          nav.classList.toggle('shadow-sm', t === tabName);
+          nav.classList.toggle('text-[var(--muted)]', t !== tabName);
+        }
+      });
+
+      if (tabName === 'flashcards') renderCard();
+      if (tabName === 'quiz' && activeQuiz.length === 0) startQuiz();
+      if (tabName === 'badge') renderBadgeUI();
+    }
+
+    // -------------------- 7. FLASHCARDS LOGIC --------------------
+    function renderCard() {
+      if (!deck.length) return;
+      if (currentCardIndex >= deck.length) currentCardIndex = 0;
+      if (currentCardIndex < 0) currentCardIndex = deck.length - 1;
+
+      const card = deck[currentCardIndex];
+      document.getElementById('card-category').textContent = card.category;
+      document.getElementById('card-counter').textContent = `#${currentCardIndex + 1} / ${deck.length}`;
+      document.getElementById('card-counter-back').textContent = `#${currentCardIndex + 1} / ${deck.length}`;
+      document.getElementById('card-front').textContent = card.q;
+      document.getElementById('card-back').textContent = card.a;
+
+      const inner = document.getElementById('flashcard-inner');
+      isFlipped = false;
+      inner.classList.remove('is-flipped');
+
+      const btnLearn = document.getElementById('btn-mark-learned');
+      const isLearned = learnedIds.has(card.id);
+      btnLearn.textContent = isLearned ? '✓ Learned' : 'Mark Learned';
+      document.getElementById('learned-count').textContent = learnedIds.size;
+    }
+
+    function flipCard() {
+      isFlipped = !isFlipped;
+      playClick();
+      document.getElementById('flashcard-inner').classList.toggle('is-flipped', isFlipped);
+    }
+
+    function nextCard() { playClick(); currentCardIndex = (currentCardIndex + 1) % deck.length; renderCard(); }
+    function prevCard() { playClick(); currentCardIndex = (currentCardIndex - 1 + deck.length) % deck.length; renderCard(); }
+
+    function shuffleCards() {
+      deck = shuffleArray(deck);
+      currentCardIndex = 0;
+      renderCard();
+      showToast('Deck shuffled!');
+    }
+
+    function filterCards(cat) {
+      deck = cat === 'All' ? [...ORIGINAL_FLASHCARDS] : ORIGINAL_FLASHCARDS.filter((c) => c.category === cat);
+      currentCardIndex = 0;
+      document.querySelectorAll('.cat-pill').forEach((btn) => {
+        const active = btn.getAttribute('data-cat') === cat;
+        btn.classList.toggle('neo-btn-primary', active);
+        btn.classList.toggle('neo-btn-secondary', !active);
+      });
+      renderCard();
+    }
+
+    function jumpToCard() {
+      const val = parseInt(document.getElementById('jump-input').value, 10);
+      if (isNaN(val) || val < 1 || val > deck.length) {
+        showToast(`Enter a number between 1 and ${deck.length}`);
+        return;
+      }
+      currentCardIndex = val - 1;
+      renderCard();
+    }
+
+    function toggleLearned() {
+      const card = deck[currentCardIndex];
+      if (!card) return;
+      if (learnedIds.has(card.id)) learnedIds.delete(card.id);
+      else learnedIds.add(card.id);
+      localStorage.setItem('cancore_learned_ids', JSON.stringify([...learnedIds]));
+      renderCard();
+    }
+
+    // Spacebar flip on flashcards tab
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !document.getElementById('tab-flashcards').classList.contains('hidden')) {
+        if (document.activeElement.tagName !== 'INPUT') {
+          e.preventDefault();
+          flipCard();
+        }
+      }
+    });
+
+    // -------------------- 8. QUIZ LOGIC --------------------
+    function startQuiz() {
+      if (!hasValidEntry()) return;
+      quizSessionId = `#CNRX-${Math.floor(1000 + Math.random() * 9000)}`;
+      activeQuiz = shuffleArray(QUIZ_BANK).map((item) => {
+        const correctText = item.options[item.answer];
+        const shuffledOptions = shuffleArray(item.options);
+        return {
+          q: item.q,
+          options: shuffledOptions,
+          answer: shuffledOptions.indexOf(correctText),
+          explain: item.explain,
+        };
+      });
+      currentQuizIndex = 0;
+      quizScore = 0;
+      hasAnsweredCurrent = false;
+
+      document.getElementById('quiz-session-id').textContent = quizSessionId;
+      document.getElementById('quiz-score').textContent = '0';
+      switchTab('quiz');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const qObj = activeQuiz[currentQuizIndex];
+      if (!qObj) return;
+      hasAnsweredCurrent = false;
+
+      document.getElementById('quiz-progress').textContent = currentQuizIndex + 1;
+      document.getElementById('quiz-progress-bar').style.width = `${((currentQuizIndex + 1) / QUIZ_LENGTH) * 100}%`;
+      document.getElementById('quiz-question').textContent = qObj.q;
+
+      const optionsEl = document.getElementById('quiz-options');
+      optionsEl.innerHTML = '';
+      const labels = ['A', 'B', 'C', 'D'];
+      qObj.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'neo-btn neo-btn-secondary w-full text-left px-4 py-3.5 text-sm font-medium anim-slide';
+        btn.style.animationDelay = `${idx * 45}ms`;
+        btn.innerHTML = `<span class="font-mono font-bold mr-2.5 text-[var(--muted)]">${labels[idx]}.</span>${optText}`;
+        btn.onclick = () => selectOption(idx, btn);
+        optionsEl.appendChild(btn);
+      });
+
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.getElementById('btn-next-q').classList.add('hidden');
+    }
+
+    function selectOption(selectedIdx, clickedBtn) {
+      if (hasAnsweredCurrent) return;
+      hasAnsweredCurrent = true;
+
+      const qObj = activeQuiz[currentQuizIndex];
+      const allBtns = document.querySelectorAll('#quiz-options button');
+      allBtns.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === qObj.answer) {
+          btn.style.borderColor = '#10b981';
+          btn.style.backgroundColor = 'rgba(16, 185, 129, 0.14)';
+        }
+      });
+
+      const isCorrect = selectedIdx === qObj.answer;
+      const fb = document.getElementById('quiz-feedback');
+      const fbTitle = document.getElementById('quiz-feedback-title');
+      const fbText = document.getElementById('quiz-feedback-text');
+
+      if (isCorrect) {
+        quizScore++;
+        document.getElementById('quiz-score').textContent = quizScore;
+        clickedBtn.classList.add('anim-correct');
+        playCorrect();
+        fbTitle.textContent = '✓ Correct';
+        fbTitle.style.color = '#10b981';
+      } else {
+        clickedBtn.style.borderColor = '#ef4444';
+        clickedBtn.style.backgroundColor = 'rgba(239, 68, 68, 0.14)';
+        clickedBtn.classList.add('anim-wrong');
+        playWrong();
+        fbTitle.textContent = '✕ Not Quite';
+        fbTitle.style.color = '#ef4444';
+      }
+
+      fbText.textContent = qObj.explain;
+      fb.classList.remove('hidden');
+
+      const nextBtn = document.getElementById('btn-next-q');
+      nextBtn.textContent = currentQuizIndex === QUIZ_LENGTH - 1 ? 'View My Badge →' : 'Next Question →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      playClick();
+      if (currentQuizIndex < QUIZ_LENGTH - 1) {
+        currentQuizIndex++;
+        renderQuestion();
+      } else {
+        playFanfare();
+        switchTab('badge');
+        showToast('Badge unlocked!');
+      }
+    }
+
+    // -------------------- 9. BADGE UI, UNIQUE DESIGNS, PNG EXPORT & X SHARE --------------------
+    const BADGE_THEMES = [
+      { name: 'Obsidian Cyber', bg1: '#0a0c12', bg2: '#141926', accent: '#38bdf8', border: '#e2e8f0', pattern: 'grid' },
+      { name: 'Emerald Vault', bg1: '#06110e', bg2: '#0c231c', accent: '#34d399', border: '#a7f3d0', pattern: 'circuit' },
+      { name: 'Royal Indigo', bg1: '#0b0a18', bg2: '#191438', accent: '#818cf8', border: '#c7d2fe', pattern: 'diagonal' },
+      { name: 'Solar Graphite', bg1: '#110f0a', bg2: '#231d12', accent: '#fbbf24', border: '#fde68a', pattern: 'dots' },
+      { name: 'Crimson Protocol', bg1: '#14080b', bg2: '#281018', accent: '#fb7185', border: '#fecdd3', pattern: 'grid' },
+      { name: 'Silver Institutional', bg1: '#0d0f14', bg2: '#1e2430', accent: '#94a3b8', border: '#f8fafc', pattern: 'diagonal' }
+    ];
+    let badgeThemeOffset = 0;
+
+    function getSeededThemeIndex(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
+      }
+      return Math.abs(hash) % BADGE_THEMES.length;
+    }
+
+    function getActiveBadgeTheme() {
+      const seed = `${getUserHandle()}-${quizSessionId}`;
+      const idx = (getSeededThemeIndex(seed) + badgeThemeOffset) % BADGE_THEMES.length;
+      return BADGE_THEMES[idx];
+    }
+
+    function cycleBadgeTheme() {
+      badgeThemeOffset = (badgeThemeOffset + 1) % BADGE_THEMES.length;
+      playClick();
+      renderBadgeUI();
+    }
+
+    function drawCancoreLogo(ctx, cx, cy, size, fg = '#f3f4f6') {
+      const s = size / 100;
+      ctx.save();
+      ctx.translate(cx - size / 2, cy - size / 2);
+      ctx.fillStyle = fg;
+      // Top semicircle
+      ctx.beginPath(); ctx.arc(50 * s, 23 * s, 17 * s, 0, Math.PI, false); ctx.closePath(); ctx.fill();
+      // Bottom semicircle
+      ctx.beginPath(); ctx.arc(50 * s, 77 * s, 17 * s, Math.PI, 0, false); ctx.closePath(); ctx.fill();
+      // Left semicircle
+      ctx.beginPath(); ctx.arc(23 * s, 50 * s, 17 * s, -Math.PI / 2, Math.PI / 2, false); ctx.closePath(); ctx.fill();
+      // Right semicircle
+      ctx.beginPath(); ctx.arc(77 * s, 50 * s, 17 * s, Math.PI / 2, -Math.PI / 2, false); ctx.closePath(); ctx.fill();
+      // Center square
+      ctx.fillRect(41.5 * s, 41.5 * s, 17 * s, 17 * s);
+      ctx.restore();
+    }
+
+    function renderBadgeUI() {
+      const handle = getUserHandle();
+      const rank = getRankLabel(quizScore);
+      const theme = getActiveBadgeTheme();
+
+      document.getElementById('badge-handle').textContent = handle;
+      document.getElementById('badge-id-tag').textContent = `ID ${quizSessionId}`;
+      document.getElementById('badge-score-rank').textContent = `${quizScore} / ${QUIZ_LENGTH} — ${rank}`;
+      document.getElementById('badge-theme-name').textContent = theme.name;
+      document.getElementById('badge-edition-tag').textContent = 'CERTIFIED COMMUNITY MEMBER';
+
+      const card = document.getElementById('badge-card-preview');
+      if (card) {
+        card.style.background = `radial-gradient(circle at 85% 20%, ${theme.accent}28, transparent 55%), linear-gradient(135deg, ${theme.bg1}, ${theme.bg2})`;
+        card.style.borderColor = theme.border;
+      }
+      const pill = document.getElementById('badge-verified-pill');
+      if (pill) {
+        pill.style.borderColor = theme.accent;
+        pill.style.color = theme.accent;
+      }
+      updatePfpPreviews();
+    }
+
+    function downloadBadge() {
+      const canvas = document.getElementById('badge-canvas');
+      const ctx = canvas.getContext('2d');
+      const handle = getUserHandle();
+      const rank = getRankLabel(quizScore);
+      const theme = getActiveBadgeTheme();
+
+      // Gradient background unique to this card
+      const bgGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      bgGrad.addColorStop(0, theme.bg1);
+      bgGrad.addColorStop(1, theme.bg2);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Ambient glow
+      const glow = ctx.createRadialGradient(740, 110, 20, 740, 110, 340);
+      glow.addColorStop(0, `${theme.accent}44`);
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Unique background pattern
+      ctx.save();
+      ctx.strokeStyle = `${theme.accent}18`;
+      ctx.fillStyle = `${theme.accent}20`;
+      ctx.lineWidth = 1;
+      if (theme.pattern === 'grid') {
+        for (let x = 0; x < canvas.width; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+        for (let y = 0; y < canvas.height; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+      } else if (theme.pattern === 'diagonal') {
+        for (let i = -canvas.height; i < canvas.width; i += 36) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + canvas.height, canvas.height); ctx.stroke(); }
+      } else if (theme.pattern === 'dots') {
+        for (let x = 24; x < canvas.width; x += 36) {
+          for (let y = 24; y < canvas.height; y += 36) { ctx.beginPath(); ctx.arc(x, y, 1.5, 0, Math.PI * 2); ctx.fill(); }
+        }
+      } else {
+        // circuit lines
+        for (let y = 80; y < canvas.height; y += 70) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // Subtle large Cancore watermark logo
+      ctx.save();
+      ctx.globalAlpha = 0.08;
+      drawCancoreLogo(ctx, 730, 355, 220, '#ffffff');
+      ctx.restore();
+
+      // Outer border + accent corner brackets
+      ctx.strokeStyle = theme.border;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+
+      ctx.strokeStyle = theme.accent;
+      ctx.lineWidth = 5;
+      const b = 28;
+      ctx.beginPath(); ctx.moveTo(36, 36 + b); ctx.lineTo(36, 36); ctx.lineTo(36 + b, 36); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(canvas.width - 36 - b, 36); ctx.lineTo(canvas.width - 36, 36); ctx.lineTo(canvas.width - 36, 36 + b); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(36, canvas.height - 36 - b); ctx.lineTo(36, canvas.height - 36); ctx.lineTo(36 + b, canvas.height - 36); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(canvas.width - 36 - b, canvas.height - 36); ctx.lineTo(canvas.width - 36, canvas.height - 36); ctx.lineTo(canvas.width - 36, canvas.height - 36 - b); ctx.stroke();
+
+      // Header Cancore Logo (always visible)
+      ctx.fillStyle = '#07080d';
+      ctx.fillRect(108, 84, 38, 38);
+      ctx.strokeStyle = `${theme.border}80`;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(108, 84, 38, 38);
+      drawCancoreLogo(ctx, 127, 103, 34, '#f8fafc');
+
+      // Header text
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 17px monospace';
+      ctx.fillText('CANCORE & CANTON NETWORK', 160, 109);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = theme.accent;
+      ctx.fillText(`ID ${quizSessionId}`, 790, 109);
+      ctx.textAlign = 'left';
+
+      // Avatar box (uploaded PFP or Cancore logo)
+      ctx.fillStyle = '#07080d';
+      ctx.fillRect(110, 165, 110, 110);
+      ctx.strokeStyle = theme.border;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(110, 165, 110, 110);
+
+      if (userPfpImage) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(112, 167, 106, 106);
+        ctx.clip();
+        const imgAspect = userPfpImage.width / userPfpImage.height;
+        let dw = 106, dh = 106, dx = 112, dy = 167;
+        if (imgAspect > 1) {
+          dw = 106 * imgAspect;
+          dx = 112 - (dw - 106) / 2;
+        } else {
+          dh = 106 / imgAspect;
+          dy = 167 - (dh - 106) / 2;
+        }
+        ctx.drawImage(userPfpImage, dx, dy, dw, dh);
+        ctx.restore();
+      } else {
+        drawCancoreLogo(ctx, 165, 220, 90, '#f3f4f6');
+      }
+
+      // Member Handle
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 15px monospace';
+      ctx.fillText('CERTIFIED COMMUNITY MEMBER', 250, 202);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 42px sans-serif';
+      ctx.fillText(handle, 250, 252);
+
+      // Divider
+      ctx.strokeStyle = `${theme.border}33`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(110, 330);
+      ctx.lineTo(790, 330);
+      ctx.stroke();
+
+      // Score & Rank
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 15px monospace';
+      ctx.fillText('QUIZ SCORE & RANK', 110, 378);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px monospace';
+      ctx.fillText(`${quizScore} / ${QUIZ_LENGTH} — ${rank}`, 110, 418);
+
+      // Verified pill
+      ctx.strokeStyle = theme.accent;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(650, 375, 140, 48);
+      ctx.fillStyle = theme.accent;
+      ctx.font = 'bold 18px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('VERIFIED', 720, 405);
+      ctx.textAlign = 'left';
+
+      const link = document.createElement('a');
+      link.download = `cancore-badge-${quizSessionId.replace('#', '')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('PNG badge downloaded!');
+    }
+
+    function shareOnX() {
+      const rank = getRankLabel(quizScore);
+      const text = `I just scored ${quizScore}/${QUIZ_LENGTH} (${rank}) on the @cancore Learn & Play Quest! ${quizSessionId}\n\nTest your Canton & Cancore knowledge and claim your badge.`;
+      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    // Initialize
+    document.getElementById('learned-count').textContent = learnedIds.size;
+  </script>
+</body>
+</html>
